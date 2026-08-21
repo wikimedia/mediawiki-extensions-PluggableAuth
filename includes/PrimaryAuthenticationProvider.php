@@ -30,12 +30,12 @@ use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Language\RawMessage;
 use MediaWiki\Message\Message;
 use MediaWiki\Parser\Sanitizer;
+use MediaWiki\Permissions\Authority;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use MWException;
 use StatusValue;
-use Wikimedia\Rdbms\IDBAccessObject;
 
 class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvider {
 
@@ -228,13 +228,12 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 	/**
 	 * Test whether the named user exists
 	 * @param string $username MediaWiki username
-	 * @param int $flags Bitfield of IDBAccessObject:READ_* constants
-	 * TODO: change default to Authority::READ_NORMAL once support for MW 1.35 is dropped
+	 * @param int $flags Bitfield of Authority:READ_* constants
 	 * @return bool
 	 */
 	public function testUserExists(
 		$username,
-		$flags = IDBAccessObject::READ_NORMAL
+		$flags = Authority::READ_NORMAL
 	): bool {
 		$user = $this->userFactory->newFromName( $username );
 		return $user && $user->isRegistered();
