@@ -266,8 +266,26 @@ class MapGroupsTest extends MediaWikiIntegrationTestCase {
 				],
 				[ 'wiki-read', 'wiki-write' ],
 				[ 'wiki-read' ]
-			]
+			],
 			// Tests from Extension:LDAPGroups - END
+			'single-value-attribute' => [
+				[ 'level' => 'staff' ],
+				[
+					'map' => [ 'sysop' => [ 'level' => 'staff' ] ],
+					'groupAttributeDelimiter' => null
+				],
+				[ 'abc' ],
+				[ 'abc', 'sysop' ]
+			],
+			'single-value-attribute-with-delimiter' => [
+				[ 'level' => 'staff,editor' ],
+				[
+					'map' => [ 'sysop' => [ 'level' => 'editor' ] ],
+					'groupAttributeDelimiter' => ','
+				],
+				[ 'abc' ],
+				[ 'abc', 'sysop' ]
+			]
 		];
 	}
 }

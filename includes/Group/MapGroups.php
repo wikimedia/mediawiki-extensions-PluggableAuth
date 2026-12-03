@@ -65,7 +65,8 @@ class MapGroups extends GroupProcessorBase {
 					$this->removeUserFromGroup( $group );
 					continue;
 				}
-				$pluginProvidedGroups = $this->attributes[$attrName];
+				// An attribute with a single value may be a string rather than a list
+				$pluginProvidedGroups = (array)$this->attributes[$attrName];
 				if ( $groupListDelimiter !== null ) {
 					$pluginProvidedGroups = explode( $groupListDelimiter, $pluginProvidedGroups[0] );
 				}
