@@ -26,6 +26,7 @@ use MWException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Wikimedia\ObjectFactory\ObjectFactory;
 
 class GroupProcessorFactory implements LoggerAwareInterface {
 
@@ -34,23 +35,16 @@ class GroupProcessorFactory implements LoggerAwareInterface {
 	 */
 	private $registry = [];
 
-	/**
-	 * @var \Wikimedia\ObjectFactory\ObjectFactory|\Wikimedia\ObjectFactory
-	 */
-	private $objetFactory = null;
+	private ObjectFactory $objectFactory;
 
 	/**
 	 * @var Logger
 	 */
 	private $logger = null;
 
-	/**
-	 * @param array $registry
-	 * @param \Wikimedia\ObjectFactory\ObjectFactory|\Wikimedia\ObjectFactory $objectFactory
-	 */
-	public function __construct( array $registry, $objectFactory ) {
+	public function __construct( array $registry, ObjectFactory $objectFactory ) {
 		$this->registry = $registry;
-		$this->objetFactory = $objectFactory;
+		$this->objectFactory = $objectFactory;
 		$this->logger = new NullLogger();
 	}
 
@@ -70,7 +64,7 @@ class GroupProcessorFactory implements LoggerAwareInterface {
 		if ( !isset( $this->registry[$registryKey] ) ) {
 			throw new MWException( "No spec found for '$registryKey'!" );
 		}
-		$object = $this->objetFactory->createObject(
+		$object = $this->objectFactory->createObject(
 			$this->registry[$registryKey],
 			[
 				'assertClass' => IGroupProcessor::class
