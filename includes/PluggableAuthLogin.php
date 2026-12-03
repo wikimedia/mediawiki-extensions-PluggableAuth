@@ -34,13 +34,13 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 class PluggableAuthLogin extends UnlistedSpecialPage {
 
-	const RETURNTOURL_SESSION_KEY = 'PluggableAuthLoginReturnToUrl';
-	const EXTRALOGINFIELDS_SESSION_KEY = 'PluggableAuthLoginExtraLoginFields';
-	const AUTHENTICATIONPLUGINNAME_SESSION_KEY = 'PluggableAuthLoginAuthenticationPluginIndex';
-	const USERNAME_SESSION_KEY = 'PluggableAuthLoginUsername';
-	const REALNAME_SESSION_KEY = 'PluggableAuthLoginRealname';
-	const EMAIL_SESSION_KEY = 'PluggableAuthLoginEmail';
-	const ERROR_SESSION_KEY = 'PluggableAuthLoginError';
+	public const RETURNTOURL_SESSION_KEY = 'PluggableAuthLoginReturnToUrl';
+	public const EXTRALOGINFIELDS_SESSION_KEY = 'PluggableAuthLoginExtraLoginFields';
+	public const AUTHENTICATIONPLUGINNAME_SESSION_KEY = 'PluggableAuthLoginAuthenticationPluginIndex';
+	public const USERNAME_SESSION_KEY = 'PluggableAuthLoginUsername';
+	public const REALNAME_SESSION_KEY = 'PluggableAuthLoginRealname';
+	public const EMAIL_SESSION_KEY = 'PluggableAuthLoginEmail';
+	public const ERROR_SESSION_KEY = 'PluggableAuthLoginError';
 
 	/**
 	 * @var PluggableAuthFactory
