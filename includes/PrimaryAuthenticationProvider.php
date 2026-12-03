@@ -43,36 +43,16 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 		'PluggableAuth_EnableLocalProperties'
 	];
 
-	/**
-	 * @var bool
-	 */
-	private $enableLocalProperties;
+	private readonly bool $enableLocalProperties;
 
-	/**
-	 * @var UserFactory
-	 */
-	private $userFactory;
-
-	/**
-	 * @var PluggableAuthFactory
-	 */
-	private $pluggableAuthFactory;
-
-	/**
-	 * @param Config $mainConfig
-	 * @param UserFactory $userFactory
-	 * @param PluggableAuthFactory $pluggableAuthFactory
-	 */
 	public function __construct(
 		Config $mainConfig,
-		UserFactory $userFactory,
-		PluggableAuthFactory $pluggableAuthFactory
+		private readonly UserFactory $userFactory,
+		private readonly PluggableAuthFactory $pluggableAuthFactory,
 	) {
 		$options = new ServiceOptions( self::CONSTRUCTOR_OPTIONS, $mainConfig );
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
 		$this->enableLocalProperties = $options->get( 'PluggableAuth_EnableLocalProperties' );
-		$this->userFactory = $userFactory;
-		$this->pluggableAuthFactory = $pluggableAuthFactory;
 	}
 
 	/**
@@ -100,8 +80,6 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 
 	/**
 	 * Start an authentication flow
-	 * @param array $reqs
-	 * @return AuthenticationResponse
 	 * @throws MWException
 	 */
 	public function beginPrimaryAuthentication( array $reqs ): AuthenticationResponse {
@@ -143,8 +121,6 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 
 	/**
 	 * Continue an authentication flow
-	 * @param array $reqs
-	 * @return AuthenticationResponse
 	 */
 	public function continuePrimaryAuthentication( array $reqs ): AuthenticationResponse {
 		$request = AuthenticationRequest::getRequestByClass( $reqs, ContinueAuthenticationRequest::class );
@@ -181,11 +157,6 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 		return $this->enableLocalProperties;
 	}
 
-	/**
-	 * @param User $user
-	 * @param bool $force
-	 * @return void
-	 */
 	private function updateUserRealNameAndEmail( User $user, bool $force = false ): void {
 		$realname = $this->manager->getAuthenticationSessionData( PluggableAuthLogin::REALNAME_SESSION_KEY ) ?? '';
 		$this->manager->removeAuthenticationSessionData( PluggableAuthLogin::REALNAME_SESSION_KEY );
@@ -261,7 +232,6 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 
 	/**
 	 * Fetch the account-creation type
-	 * @return string
 	 */
 	public function accountCreationType(): string {
 		return self::TYPE_LINK;
@@ -280,7 +250,6 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 
 	/**
 	 * Change or remove authentication data (e.g. passwords)
-	 * @param AuthenticationRequest $req
 	 */
 	public function providerChangeAuthenticationData( AuthenticationRequest $req ): void {
 	}

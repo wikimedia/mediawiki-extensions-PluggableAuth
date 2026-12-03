@@ -38,46 +38,26 @@ class PluggableAuthFactory {
 		'PluggableAuth_Config'
 	];
 
-	/**
-	 * @var AuthManager
-	 */
-	private $authManager;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger;
-
-	private ObjectFactory $objectFactory;
-
-	/**
-	 * @var array
-	 */
-	private $pluggableAuthConfig = [];
+	private array $pluggableAuthConfig = [];
 
 	/**
 	 * @var PluggableAuthPlugin[]
 	 */
-	private $instances = [];
+	private array $instances = [];
 
 	public function __construct(
 		ServiceOptions $options,
 		ExtensionRegistry $extensionRegistry,
-		AuthManager $authManager,
-		LoggerInterface $logger,
-		ObjectFactory $objectFactory,
+		private readonly AuthManager $authManager,
+		private readonly LoggerInterface $logger,
+		private readonly ObjectFactory $objectFactory,
 	) {
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
 		$this->initConfig( $options->get( 'PluggableAuth_Config' ), $extensionRegistry );
-		$this->authManager = $authManager;
-		$this->logger = $logger;
-		$this->objectFactory = $objectFactory;
 	}
 
 	/**
 	 * Populate $this->pluggableAuthConfig from $wgPluggableAuth_Config, removing invalid entries.
-	 * @param array $config
-	 * @param ExtensionRegistry $extensionRegistry
 	 */
 	private function initConfig(
 		array $config,
@@ -119,7 +99,6 @@ class PluggableAuthFactory {
 
 	/**
 	 * Get the validated configuration array
-	 * @return array
 	 */
 	public function getConfig(): array {
 		return $this->pluggableAuthConfig;
@@ -128,7 +107,6 @@ class PluggableAuthFactory {
 	/**
 	 * Get the configuration for the plugin currently being used for authentication or null if not in the
 	 * authentication flow
-	 * @return array|null
 	 */
 	public function getCurrentConfig(): ?array {
 		$name = $this->authManager->getRequest()->getSessionData(
@@ -148,10 +126,7 @@ class PluggableAuthFactory {
 		return $this->instances;
 	}
 
-	/**
-	 * @var bool
-	 */
-	private $instancesInited = false;
+	private bool $instancesInited = false;
 
 	private function initInstances() {
 		if ( $this->instancesInited ) {

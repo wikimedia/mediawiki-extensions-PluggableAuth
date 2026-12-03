@@ -42,42 +42,15 @@ class PluggableAuthLogin extends UnlistedSpecialPage {
 	public const EMAIL_SESSION_KEY = 'PluggableAuthLoginEmail';
 	public const ERROR_SESSION_KEY = 'PluggableAuthLoginError';
 
-	/**
-	 * @var PluggableAuthFactory
-	 */
-	private $pluggableAuthFactory;
+	private LoggerInterface $logger;
+	private HookRunner $hookRunner;
 
-	/**
-	 * @var AuthManager
-	 */
-	private $authManager;
-
-	/**
-	 * @var GroupProcessorRunner
-	 */
-	private $groupProcessorRunner;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger;
-
-	/**
-	 * @var HookRunner
-	 */
-	private $hookRunner;
-
-	/**
-	 * @param PluggableAuthFactory $pluggableAuthFactory
-	 * @param AuthManager $authManager
-	 * @param GroupProcessorRunner $groupProcessorRunner
-	 */
-	public function __construct( PluggableAuthFactory $pluggableAuthFactory, AuthManager $authManager,
-		GroupProcessorRunner $groupProcessorRunner ) {
+	public function __construct(
+		private readonly PluggableAuthFactory $pluggableAuthFactory,
+		private readonly AuthManager $authManager,
+		private readonly GroupProcessorRunner $groupProcessorRunner,
+	) {
 		parent::__construct( 'PluggableAuthLogin' );
-		$this->pluggableAuthFactory = $pluggableAuthFactory;
-		$this->authManager = $authManager;
-		$this->groupProcessorRunner = $groupProcessorRunner;
 		$this->logger = LoggerFactory::getInstance( 'PluggableAuth' );
 	}
 

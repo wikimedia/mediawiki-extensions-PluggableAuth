@@ -29,20 +29,9 @@ use Psr\Log\NullLogger;
 
 abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterface {
 
-	/**
-	 * @var string
-	 */
-	private $configId = '';
-
-	/**
-	 * @var Config
-	 */
-	private $data;
-
-	/**
-	 * @var array
-	 */
-	private $groupsyncs;
+	private string $configId = '';
+	private Config $data;
+	private array $groupsyncs;
 
 	/**
 	 * @var LoggerInterface
@@ -62,7 +51,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @return string
 	 * @since 7.0
 	 */
 	public function getConfigId(): string {
@@ -70,7 +58,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @return Config
 	 * @since 7.0
 	 */
 	public function getData(): Config {
@@ -78,7 +65,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @return array
 	 * @since 7.0
 	 */
 	public function getGroupSyncs(): array {
@@ -93,7 +79,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @return LoggerInterface
 	 * @since 7.0
 	 */
 	public function getLogger(): LoggerInterface {
@@ -101,8 +86,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @param UserIdentity $user
-	 * @return array
 	 * @since 7.0
 	 */
 	public function getAttributes( UserIdentity $user ): array {
@@ -117,14 +100,12 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	 * see AuthenticationRequest::mergeFieldInfo()). If multiple instances of the same
 	 * authentication plugin want to have their own instances of those fields, the static function
 	 * could use a static counter to give them unique array indices.
-	 * @return array
 	 */
 	public static function getExtraLoginFields(): array {
 		return [];
 	}
 
 	/**
-	 * @return bool
 	 * @since 7.0
 	 */
 	public function shouldOverrideDefaultLogout(): bool {

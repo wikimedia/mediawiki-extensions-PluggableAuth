@@ -8,6 +8,7 @@ use MediaWiki\Extension\PluggableAuth\PluggableAuthFactory;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Rest\RequestInterface;
+use MediaWiki\Rest\ResponseInterface;
 use MediaWiki\Rest\SimpleHandler;
 use MediaWiki\Session\SessionManager;
 use MediaWiki\Session\SessionManagerInterface;
@@ -15,39 +16,22 @@ use Psr\Log\LoggerInterface;
 
 class LogoutHandler extends SimpleHandler {
 
-	/**
-	 * @var SessionManagerInterface
-	 */
-	private $sessionManager = null;
+	private readonly SessionManagerInterface $sessionManager;
+	private readonly LoggerInterface $logger;
 
-	/**
-	 * @var PluggableAuthFactory
-	 */
-	private $pluggableAuthFactory = null;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger = null;
-
-	/**
-	 * @param PluggableAuthFactory $pluggableAuthFactory
-	 */
-	public function __construct( PluggableAuthFactory $pluggableAuthFactory ) {
+	public function __construct(
+		private readonly PluggableAuthFactory $pluggableAuthFactory,
+	) {
 		if ( method_exists( MediaWikiServices::class, 'getSessionManager' ) ) {
 			// MW 1.44+
 			$this->sessionManager = MediaWikiServices::getInstance()->getSessionManager();
 		} else {
 			$this->sessionManager = SessionManager::singleton();
 		}
-		$this->pluggableAuthFactory = $pluggableAuthFactory;
 		$this->logger = LoggerFactory::getInstance( 'PluggableAuth' );
 	}
 
-	/**
-	 * @return \MediaWiki\Rest\ResponseInterface
-	 */
-	public function run() {
+	public function run(): ResponseInterface {
 		$this->logger->debug( 'Starting backchannel-Logout' );
 
 		$request = $this->getRequest();
@@ -83,17 +67,11 @@ class LogoutHandler extends SimpleHandler {
 		return $response;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function needsReadAccess() {
+	public function needsReadAccess(): bool {
 		return false;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function needsWriteAccess() {
+	public function needsWriteAccess(): bool {
 		return false;
 	}
 

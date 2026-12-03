@@ -29,21 +29,12 @@ use Wikimedia\ObjectFactory\ObjectFactory;
 
 class GroupProcessorFactory implements LoggerAwareInterface {
 
-	/**
-	 * @var array
-	 */
-	private $registry = [];
+	private LoggerInterface $logger;
 
-	private ObjectFactory $objectFactory;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger = null;
-
-	public function __construct( array $registry, ObjectFactory $objectFactory ) {
-		$this->registry = $registry;
-		$this->objectFactory = $objectFactory;
+	public function __construct(
+		private readonly array $registry,
+		private readonly ObjectFactory $objectFactory,
+	) {
 		$this->logger = new NullLogger();
 	}
 
@@ -55,8 +46,6 @@ class GroupProcessorFactory implements LoggerAwareInterface {
 	}
 
 	/**
-	 * @param string $registryKey
-	 * @return IGroupProcessor
 	 * @throws MWException
 	 */
 	public function getInstance( string $registryKey ): IGroupProcessor {

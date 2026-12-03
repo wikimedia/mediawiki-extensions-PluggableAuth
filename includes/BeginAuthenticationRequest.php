@@ -26,35 +26,18 @@ use MediaWiki\Auth\ButtonAuthenticationRequest;
 use MediaWiki\Message\Message;
 
 class BeginAuthenticationRequest extends ButtonAuthenticationRequest {
-	/**
-	 * @var array
-	 */
-	private $extraLoginFields;
-
-	/**
-	 * @param string $name
-	 * @param Message $label
-	 * @param array $extraLoginFields
-	 */
 	public function __construct(
 		string $name,
 		Message $label,
-		array $extraLoginFields
+		private readonly array $extraLoginFields,
 	) {
 		parent::__construct( $name, $label, new Message( 'pluggableauth-loginbutton-help' ), true );
-		$this->extraLoginFields = $extraLoginFields;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getAuthenticationPluginName(): string {
 		return $this->name;
 	}
 
-	/**
-	 * @return array
-	 */
 	public function getExtraLoginFields(): array {
 		return $this->extraLoginFields;
 	}

@@ -30,25 +30,10 @@ use Psr\Log\NullLogger;
 
 abstract class Base implements IGroupProcessor, LoggerAwareInterface {
 
-	/**
-	 * @var UserIdentity
-	 */
-	protected $user = null;
-
-	/**
-	 * @var array
-	 */
-	protected $attributes = [];
-
-	/**
-	 * @var Config
-	 */
-	protected $config = null;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	protected $logger = null;
+	protected UserIdentity $user;
+	protected array $attributes = [];
+	protected Config $config;
+	protected LoggerInterface $logger;
 
 	public function __construct() {
 		$this->logger = new NullLogger();
@@ -76,8 +61,5 @@ abstract class Base implements IGroupProcessor, LoggerAwareInterface {
 
 	abstract protected function doRun(): void;
 
-	/**
-	 * @return Config
-	 */
 	abstract protected function getDefaultConfig(): Config;
 }

@@ -59,26 +59,21 @@ interface PluggableAuthPlugin {
 	public function deauthenticate( UserIdentity &$user ): void;
 
 	/**
-	 * @return string
 	 * @since 7.0
 	 */
 	public function getConfigId(): string;
 
 	/**
-	 * @return Config
 	 * @since 7.0
 	 */
 	public function getData(): Config;
 
 	/**
-	 * @return array
 	 * @since 7.0
 	 */
 	public function getGroupSyncs(): array;
 
 	/**
-	 * @param UserIdentity $user
-	 * @return array
 	 * @since 7.0
 	 */
 	public function getAttributes( UserIdentity $user ): array;
@@ -90,7 +85,6 @@ interface PluggableAuthPlugin {
 	public function saveExtraAttributes( int $id ): void;
 
 	/**
-	 * @return bool
 	 * @since 7.0
 	 */
 	public function shouldOverrideDefaultLogout(): bool;

@@ -13,15 +13,16 @@ use TestUserRegistry;
 class SyncAllGroupsTest extends MediaWikiIntegrationTestCase {
 
 	/**
-	 * @param array $attributes
-	 * @param array $configArray
-	 * @param array $initialGroups
-	 * @param array $expectedGroups
-	 * @param array $existingGroups
 	 * @dataProvider provideRunData
 	 * @covers MediaWiki\Extension\PluggableAuth\Group\SyncAllGroups::run
 	 */
-	public function testRun( $attributes, $configArray, $initialGroups, $expectedGroups, $existingGroups = [] ) {
+	public function testRun(
+		array $attributes,
+		array $configArray,
+		array $initialGroups,
+		array $expectedGroups,
+		array $existingGroups = [],
+	) {
 		foreach ( $existingGroups as $existingGroup ) {
 			$this->setGroupPermissions( $existingGroup, 'read', true );
 		}
@@ -45,10 +46,7 @@ class SyncAllGroupsTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @return array
-	 */
-	public static function provideRunData() {
+	public static function provideRunData(): array {
 		return [
 			'default-example' => [
 				[ 'groups' => [ 'administrator', 'alsosync' ] ],
