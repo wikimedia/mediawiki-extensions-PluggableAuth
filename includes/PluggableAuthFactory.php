@@ -30,6 +30,7 @@ use MediaWiki\Message\Message;
 use MediaWiki\Registration\ExtensionRegistry;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
+use Wikimedia\ObjectFactory\ObjectFactory;
 
 class PluggableAuthFactory {
 
@@ -47,10 +48,7 @@ class PluggableAuthFactory {
 	 */
 	private $logger;
 
-	/**
-	 * @var \Wikimedia\ObjectFactory|\Wikimedia\ObjectFactory\ObjectFactory
-	 */
-	private $objectFactory;
+	private ObjectFactory $objectFactory;
 
 	/**
 	 * @var array
@@ -62,19 +60,12 @@ class PluggableAuthFactory {
 	 */
 	private $instances = [];
 
-	/**
-	 * @param ServiceOptions $options
-	 * @param ExtensionRegistry $extensionRegistry
-	 * @param AuthManager $authManager
-	 * @param LoggerInterface $logger
-	 * @param \Wikimedia\ObjectFactory|\Wikimedia\ObjectFactory\ObjectFactory $objectFactory
-	 */
 	public function __construct(
 		ServiceOptions $options,
 		ExtensionRegistry $extensionRegistry,
 		AuthManager $authManager,
 		LoggerInterface $logger,
-		$objectFactory
+		ObjectFactory $objectFactory,
 	) {
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
 		$this->initConfig( $options->get( 'PluggableAuth_Config' ), $extensionRegistry );
