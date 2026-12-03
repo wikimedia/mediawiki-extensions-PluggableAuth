@@ -44,7 +44,7 @@ class GroupProcessorRunner implements LoggerAwareInterface {
 	 */
 	public function run( UserIdentity $user, PluggableAuthPlugin $pluggableauth ) {
 		$groupSyncs = $pluggableauth->getGroupSyncs();
-		if ( empty( $groupSyncs ) ) {
+		if ( $groupSyncs === [] ) {
 			$this->logger->debug( "No groupsync set." );
 			return;
 		}
@@ -57,7 +57,7 @@ class GroupProcessorRunner implements LoggerAwareInterface {
 				}
 				$type = $groupSyncConfig->get( 'type' );
 				$this->logger->debug( "Running '$name' groupsync of type '$type' with attributes: "
-					. json_encode( $pluginAttributes, true )
+					. json_encode( $pluginAttributes )
 				);
 				$processor = $this->groupProcessorFactory->getInstance( $type );
 				$processor->run( $user, $pluginAttributes, $groupSyncConfig );

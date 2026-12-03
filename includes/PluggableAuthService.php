@@ -294,7 +294,7 @@ class PluggableAuthService {
 		$links['user-menu']['pluggableauth-logout'] = $links['user-menu']['logout'];
 		if ( $this->enableFastLogout ) {
 			$parsedOrigHref = $this->urlUtils->parse(
-				$this->urlUtils->expand( $links['user-menu']['pluggableauth-logout']['href'] )
+				$this->urlUtils->expand( $links['user-menu']['pluggableauth-logout']['href'] ) ?? ''
 			);
 			$query = wfCgiToArray( $parsedOrigHref['query'] ?? '' );
 			if ( isset( $query['title'] ) ) {
