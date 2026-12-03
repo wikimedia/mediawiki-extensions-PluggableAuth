@@ -21,7 +21,6 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Group;
 
-use Monolog\Logger;
 use MWException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
@@ -38,7 +37,7 @@ class GroupProcessorFactory implements LoggerAwareInterface {
 	private ObjectFactory $objectFactory;
 
 	/**
-	 * @var Logger
+	 * @var LoggerInterface
 	 */
 	private $logger = null;
 

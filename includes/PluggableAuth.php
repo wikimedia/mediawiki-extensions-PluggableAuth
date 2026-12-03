@@ -40,7 +40,7 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	private $data;
 
 	/**
-	 * @var Config
+	 * @var array
 	 */
 	private $groupsyncs;
 
@@ -78,7 +78,7 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	}
 
 	/**
-	 * @return Config
+	 * @return array
 	 * @since 7.0
 	 */
 	public function getGroupSyncs(): array {

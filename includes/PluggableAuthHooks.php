@@ -22,7 +22,7 @@
 namespace MediaWiki\Extension\PluggableAuth;
 
 use Exception;
-use MediaWiki;
+use MediaWiki\Actions\ActionEntryPoint;
 use MediaWiki\Auth\Hook\AuthPreserveQueryParamsHook;
 use MediaWiki\Auth\Hook\LocalUserCreatedHook;
 use MediaWiki\Context\RequestContext;
@@ -62,7 +62,7 @@ class PluggableAuthHooks implements
 	private $pluggableAuthService;
 
 	/**
-	 * @var MediaWiki\Utils\UrlUtils
+	 * @var UrlUtils
 	 */
 	private $urlUtils;
 
@@ -70,7 +70,7 @@ class PluggableAuthHooks implements
 	 * @param PluggableAuthService $pluggableAuthService
 	 * @param UrlUtils $urlUtils
 	 */
-	public function __construct( PluggableAuthService $pluggableAuthService, MediaWiki\Utils\UrlUtils $urlUtils ) {
+	public function __construct( PluggableAuthService $pluggableAuthService, UrlUtils $urlUtils ) {
 		$this->pluggableAuthService = $pluggableAuthService;
 		$this->urlUtils = $urlUtils;
 	}
@@ -128,12 +128,12 @@ class PluggableAuthHooks implements
 	 * @param OutputPage $output object
 	 * @param User $user current user
 	 * @param WebRequest $request why we're here
-	 * @param MediaWiki $mediaWiki object
+	 * @param ActionEntryPoint $mediaWikiEntryPoint
 	 *
 	 * Note that $title has to be passed by ref so we can replace it.
 	 * @throws MWException
 	 */
-	public function onBeforeInitialize( $title, $unused, $output, $user, $request, $mediaWiki ) {
+	public function onBeforeInitialize( $title, $unused, $output, $user, $request, $mediaWikiEntryPoint ) {
 		$this->pluggableAuthService->autoLogin( $title, $output, $user, $request );
 	}
 
@@ -200,7 +200,7 @@ class PluggableAuthHooks implements
 	/**
 	 * Step 3: Redirect to the return URL after login
 	 * @param string &$returnTo
-	 * @param string &$returnToQuery
+	 * @param string[] &$returnToQuery
 	 * @param string &$type
 	 * @return void
 	 */
@@ -220,7 +220,7 @@ class PluggableAuthHooks implements
 	private function maybeGetReturnToUrl(): ?string {
 		try {
 			$url = RequestContext::getMain()->getRequest()->getFullRequestURL();
-		} catch ( Exception $e ) {
+		} catch ( Exception ) {
 			return null;
 		}
 

@@ -24,6 +24,7 @@ namespace MediaWiki\Extension\PluggableAuth\Group;
 use Config;
 use MediaWiki\Extension\PluggableAuth\CaseInsensitiveHashConfig;
 use MultiConfig;
+use stdClass;
 
 class SyncAllGroups extends GroupProcessorBase {
 
@@ -126,7 +127,7 @@ class SyncAllGroups extends GroupProcessorBase {
 		if ( $obj === null ) {
 			return [];
 		}
-		while ( !empty( $properties ) ) {
+		while ( $properties !== [] ) {
 			$property = array_shift( $properties );
 			if ( is_array( $obj ) ) {
 				if ( !array_key_exists( $property, $obj ) ) {
