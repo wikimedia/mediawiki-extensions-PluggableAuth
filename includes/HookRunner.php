@@ -28,23 +28,11 @@ use MediaWiki\User\UserIdentity;
 
 class HookRunner implements PluggableAuthUserAuthorization {
 
-	/**
-	 * @var HookContainer
-	 */
-	private $container;
-
-	/**
-	 * @param HookContainer $container
-	 */
-	public function __construct( HookContainer $container ) {
-		$this->container = $container;
+	public function __construct(
+		private readonly HookContainer $container,
+	) {
 	}
 
-	/**
-	 * @param UserIdentity $user
-	 * @param bool &$authorized
-	 * @return bool
-	 */
 	public function onPluggableAuthUserAuthorization( UserIdentity $user, bool &$authorized ): bool {
 		return $this->container->run( 'PluggableAuthUserAuthorization', [ $user, &$authorized ] );
 	}

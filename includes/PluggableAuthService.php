@@ -53,92 +53,27 @@ class PluggableAuthService {
 
 	private const MAX_IMG_AUTH_RETURN_URLS = 20;
 
-	/**
-	 * @var bool
-	 */
-	private $enableAutoLogin;
+	private readonly bool $enableAutoLogin;
+	private readonly bool $enableLocalLogin;
+	private readonly bool $enableFastLogout;
+	private readonly array $loginSpecialPages;
 
-	/**
-	 * @var bool
-	 */
-	private $enableLocalLogin;
-
-	/**
-	 * @var bool
-	 */
-	private $enableFastLogout;
-
-	/**
-	 * @var array
-	 */
-	private $loginSpecialPages;
-
-	/**
-	 * @var UserFactory
-	 */
-	private $userFactory;
-
-	/**
-	 * @var PluggableAuthFactory
-	 */
-	private $pluggableAuthFactory;
-
-	/**
-	 * @var GroupProcessorRunner
-	 */
-	private $groupProcessorRunner;
-
-	/**
-	 * @var PermissionManager
-	 */
-	private $permissionManager;
-
-	/**
-	 * @var AuthManager
-	 */
-	private $authManager;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger;
-
-	private UrlUtils $urlUtils;
-
-	/**
-	 * @param ServiceOptions $options
-	 * @param ExtensionRegistry $extensionRegistry
-	 * @param UserFactory $userFactory
-	 * @param PluggableAuthFactory $pluggableAuthFactory
-	 * @param GroupProcessorRunner $groupProcessorRunner
-	 * @param PermissionManager $permissionManager
-	 * @param AuthManager $authManager
-	 * @param LoggerInterface $logger
-	 * @param UrlUtils $urlUtils
-	 */
 	public function __construct(
 		ServiceOptions $options,
 		ExtensionRegistry $extensionRegistry,
-		UserFactory $userFactory,
-		PluggableAuthFactory $pluggableAuthFactory,
-		GroupProcessorRunner $groupProcessorRunner,
-		PermissionManager $permissionManager,
-		AuthManager $authManager,
-		LoggerInterface $logger,
-		UrlUtils $urlUtils
+		private readonly UserFactory $userFactory,
+		private readonly PluggableAuthFactory $pluggableAuthFactory,
+		private readonly GroupProcessorRunner $groupProcessorRunner,
+		private readonly PermissionManager $permissionManager,
+		private readonly AuthManager $authManager,
+		private readonly LoggerInterface $logger,
+		private readonly UrlUtils $urlUtils,
 	) {
 		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
 		$this->enableAutoLogin = $options->get( 'PluggableAuth_EnableAutoLogin' );
 		$this->enableLocalLogin = $options->get( 'PluggableAuth_EnableLocalLogin' );
 		$this->enableFastLogout = $options->get( 'PluggableAuth_EnableFastLogout' );
 		$this->loginSpecialPages = $extensionRegistry->getAttribute( 'PluggableAuthLoginSpecialPages' );
-		$this->userFactory = $userFactory;
-		$this->pluggableAuthFactory = $pluggableAuthFactory;
-		$this->groupProcessorRunner = $groupProcessorRunner;
-		$this->permissionManager = $permissionManager;
-		$this->authManager = $authManager;
-		$this->logger = $logger;
-		$this->urlUtils = $urlUtils;
 	}
 
 	/**
@@ -247,14 +182,13 @@ class PluggableAuthService {
 	 * Redirect an anonymous img_auth.php request to the login page. The file URL
 	 * is kept in the session under a random token, and only the token goes in the
 	 * login URL.
-	 *
-	 * @param Title $title
-	 * @param User $user
-	 * @param string $url
-	 * @param WebRequest $request
-	 * @return void
 	 */
-	public function autoLoginOnImgAuth( Title $title, User $user, string $url, WebRequest $request ) {
+	public function autoLoginOnImgAuth(
+		Title $title,
+		User $user,
+		string $url,
+		WebRequest $request,
+	): void {
 		if ( !$this->shouldRedirectToLogin( $title, $user ) ) {
 			return;
 		}
@@ -271,10 +205,6 @@ class PluggableAuthService {
 
 	/**
 	 * Store an img_auth.php URL in the session and return its token
-	 *
-	 * @param WebRequest $request
-	 * @param string $url
-	 * @return string
 	 */
 	public function storeImgAuthReturnUrl( WebRequest $request, string $url ): string {
 		$token = MWCryptRand::generateHex( 32 );
@@ -314,11 +244,6 @@ class PluggableAuthService {
 		return $url;
 	}
 
-	/**
-	 * @param Title $title
-	 * @param User $user
-	 * @return bool
-	 */
 	private function shouldRedirectToLogin( Title $title, User $user ): bool {
 		if ( !$this->enableAutoLogin || $user->isRegistered() ) {
 			return false;
@@ -385,7 +310,6 @@ class PluggableAuthService {
 
 	/**
 	 * Removes CreateAccount special page if local login is not enabled.
-	 * @param array &$list
 	 */
 	public function updateSpecialPages( array &$list ) {
 		if ( !$this->enableLocalLogin ) {

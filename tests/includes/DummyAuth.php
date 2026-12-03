@@ -26,35 +26,12 @@ use MediaWiki\User\UserIdentity;
 
 class DummyAuth extends PluggableAuth {
 
-	/**
-	 * @var bool
-	 */
-	private $auth;
+	private bool $auth;
+	private ?int $id;
+	private string $username;
+	private string $realname;
+	private string $email;
 
-	/**
-	 * @var int
-	 */
-	private $id;
-
-	/**
-	 * @var string
-	 */
-	private $username;
-
-	/**
-	 * @var string
-	 */
-	private $realname;
-
-	/**
-	 * @var string
-	 */
-	private $email;
-
-	/**
-	 * @param string $configId
-	 * @param array|null $config
-	 */
 	public function init( string $configId, ?array $config ) {
 		parent::init( $configId, $config );
 		$data = $config['data'] ?? null;
@@ -93,9 +70,6 @@ class DummyAuth extends PluggableAuth {
 		return $this->auth;
 	}
 
-	/**
-	 * @param UserIdentity &$user
-	 */
 	public function deauthenticate( UserIdentity &$user ): void {
 		// Just a test dummy. Do nothing.
 	}

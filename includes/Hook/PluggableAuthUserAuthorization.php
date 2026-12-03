@@ -25,10 +25,5 @@ use MediaWiki\User\UserIdentity;
 
 interface PluggableAuthUserAuthorization {
 
-	/**
-	 * @param UserIdentity $user
-	 * @param bool &$authorized
-	 * @return bool
-	 */
 	public function onPluggableAuthUserAuthorization( UserIdentity $user, bool &$authorized ): bool;
 }

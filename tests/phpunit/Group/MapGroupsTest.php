@@ -13,14 +13,15 @@ use TestUserRegistry;
 class MapGroupsTest extends MediaWikiIntegrationTestCase {
 
 	/**
-	 * @param array $attributes
-	 * @param array $configArray
-	 * @param array $initialGroups
-	 * @param array $expectedGroups
 	 * @dataProvider provideRunData
 	 * @covers MediaWiki\Extension\PluggableAuth\Group\MapGroups::run
 	 */
-	public function testRun( $attributes, $configArray, $initialGroups, $expectedGroups ) {
+	public function testRun(
+		array $attributes,
+		array $configArray,
+		array $initialGroups,
+		array $expectedGroups,
+	) {
 		$testUser = TestUserRegistry::getMutableTestUser( 'MapGroupsTestUser', $initialGroups );
 		$user = $testUser->getUser();
 		$config = new HashConfig( $configArray );
@@ -41,10 +42,7 @@ class MapGroupsTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
-	/**
-	 * @return array
-	 */
-	public static function provideRunData() {
+	public static function provideRunData(): array {
 		return [
 			// Tests from Extension:PluggableAuth - START
 			'default-example' => [

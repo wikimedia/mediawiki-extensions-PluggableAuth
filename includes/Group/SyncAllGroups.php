@@ -28,15 +28,8 @@ use stdClass;
 
 class SyncAllGroups extends GroupProcessorBase {
 
-	/**
-	 * @var array
-	 */
-	private $currentGroups = [];
-
-	/**
-	 * @var array
-	 */
-	private $locallyManagedGroups = [];
+	private array $currentGroups = [];
+	private array $locallyManagedGroups = [];
 
 	/**
 	 * @inheritDoc
@@ -75,10 +68,7 @@ class SyncAllGroups extends GroupProcessorBase {
 		}
 	}
 
-	/**
-	 * @var array
-	 */
-	private $rawGroupNames = [];
+	private array $rawGroupNames = [];
 
 	private function extractRawGroupNamesFromAttribute() {
 		$groupAttributes = $this->config->get( 'groupAttributeName' );
@@ -144,20 +134,13 @@ class SyncAllGroups extends GroupProcessorBase {
 		return is_array( $obj ) ? $obj : [ $obj ];
 	}
 
-	/**
-	 * @param array $groupNames
-	 * @return array
-	 */
-	private function normalizeGroupNames( $groupNames ) {
-		return array_map( 'trim', $groupNames );
+	private function normalizeGroupNames( array $groupNames ): array {
+		return array_map( trim( ... ), $groupNames );
 	}
 
-	/**
-	 * @var array
-	 */
-	private $groupNames = [];
+	private array $groupNames = [];
 
-	private function postprocessGroupNamesFromAttribute() {
+	private function postprocessGroupNamesFromAttribute(): void {
 		$this->groupNames = $this->normalizeGroupNames( $this->rawGroupNames );
 
 		$filterPrefix = trim( $this->config->get( 'filterPrefix' ) );
@@ -174,19 +157,13 @@ class SyncAllGroups extends GroupProcessorBase {
 		}
 	}
 
-	/**
-	 * @return array
-	 */
-	private function getGroupsToAdd() {
+	private function getGroupsToAdd(): array {
 		$groupsToAdd = array_diff( $this->groupNames, $this->currentGroups );
 		$groupsToAdd = array_diff( $groupsToAdd, $this->locallyManagedGroups );
 		return $groupsToAdd;
 	}
 
-	/**
-	 * @return array
-	 */
-	private function getGroupsToRemove() {
+	private function getGroupsToRemove(): array {
 		$groupsToRemove = array_diff( $this->currentGroups, $this->groupNames );
 		$groupsToRemove = array_diff( $groupsToRemove, $this->locallyManagedGroups );
 		// Filter out all that are not starting with the prefix
@@ -203,7 +180,7 @@ class SyncAllGroups extends GroupProcessorBase {
 	/**
 	 * @inheritDoc
 	 */
-	protected function addUserToGroup( string $groupToAdd ) {
+	protected function addUserToGroup( string $groupToAdd ): void {
 		if ( $this->skipGroup( $groupToAdd ) ) {
 			return;
 		}
@@ -213,17 +190,13 @@ class SyncAllGroups extends GroupProcessorBase {
 	/**
 	 * @inheritDoc
 	 */
-	protected function removeUserFromGroup( string $groupToRemove ) {
+	protected function removeUserFromGroup( string $groupToRemove ): void {
 		if ( $this->skipGroup( $groupToRemove ) ) {
 			return;
 		}
 		parent::removeUserFromGroup( $groupToRemove );
 	}
 
-	/**
-	 * @param string $group
-	 * @return bool
-	 */
 	private function skipGroup( string $group ): bool {
 		if ( !$this->config->get( 'onlySyncExisting' ) ) {
 			return false;
@@ -236,17 +209,10 @@ class SyncAllGroups extends GroupProcessorBase {
 		return false;
 	}
 
-	/**
-	 * @var array
-	 */
-	private $existingGroups = [];
+	private array $existingGroups = [];
+	private bool $existingGroupsInitialized = false;
 
-	/**
-	 * @var bool
-	 */
-	private $existingGroupsInitialized = false;
-
-	private function initExistingGroups() {
+	private function initExistingGroups(): void {
 		if ( $this->existingGroupsInitialized ) {
 			return;
 		}

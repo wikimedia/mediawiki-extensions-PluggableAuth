@@ -40,10 +40,7 @@ class MapGroups extends GroupProcessorBase {
 		] );
 	}
 
-	/**
-	 * @var array
-	 */
-	protected $groupMap = [];
+	protected array $groupMap = [];
 
 	/**
 	 * Reads out the attribute that holds the user groups and applies them to the local user object
@@ -96,19 +93,11 @@ class MapGroups extends GroupProcessorBase {
 		}
 	}
 
-	/**
-	 * @param string $needle
-	 * @return string
-	 */
-	private function normalizeNeedle( $needle ) {
+	private function normalizeNeedle( string $needle ): string {
 		return trim( strtolower( $needle ) );
 	}
 
-	/**
-	 * @param array $pluginProvidedGroups
-	 * @return array
-	 */
-	private function normalizePluginProvidedGroups( $pluginProvidedGroups ) {
+	private function normalizePluginProvidedGroups( array $pluginProvidedGroups ): array {
 		$normalizedPluginProvidedGroups = [];
 		foreach ( $pluginProvidedGroups as $pluginProvidedGroup ) {
 			$normalizedPluginProvidedGroups[] = trim( strtolower( $pluginProvidedGroup ) );
@@ -116,16 +105,17 @@ class MapGroups extends GroupProcessorBase {
 		return $normalizedPluginProvidedGroups;
 	}
 
-	private function initGroupMap() {
-		$this->groupMap = [];
+	private function initGroupMap(): void {
+		$groupMap = [];
 		if ( $this->config->has( 'map' ) ) {
-			$this->groupMap = $this->config->get( 'map' );
-		}
+			$groupMap = $this->config->get( 'map' );
 
-		# group map: [mediawiki group][plugin attribute][plugin attribute value]
-		if ( !is_array( $this->groupMap ) ) {
-			$this->logger->debug( '`map` is not an array' );
-			$this->groupMap = [];
+			# group map: [mediawiki group][plugin attribute][plugin attribute value]
+			if ( !is_array( $groupMap ) ) {
+				$this->logger->debug( '`map` is not an array' );
+				$groupMap = [];
+			}
 		}
+		$this->groupMap = $groupMap;
 	}
 }

@@ -27,10 +27,6 @@ use MediaWiki\User\UserIdentity;
 interface IGroupProcessor {
 
 	/**
-	 * @param UserIdentity $user
-	 * @param array $attributes
-	 * @param Config $config
-	 * @return void
 	 * @since 7.0
 	 */
 	public function run( UserIdentity $user, array $attributes, Config $config ): void;

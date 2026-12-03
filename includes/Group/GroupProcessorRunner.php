@@ -12,21 +12,11 @@ use Psr\Log\NullLogger;
 
 class GroupProcessorRunner implements LoggerAwareInterface {
 
-	/**
-	 * @var GroupProcessorFactory
-	 */
-	private $groupProcessorFactory = null;
+	private LoggerInterface $logger;
 
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger = null;
-
-	/**
-	 * @param GroupProcessorFactory $groupProcessorFactory
-	 */
-	public function __construct( GroupProcessorFactory $groupProcessorFactory ) {
-		$this->groupProcessorFactory = $groupProcessorFactory;
+	public function __construct(
+		private readonly GroupProcessorFactory $groupProcessorFactory,
+	) {
 		$this->logger = new NullLogger();
 	}
 
@@ -37,12 +27,7 @@ class GroupProcessorRunner implements LoggerAwareInterface {
 		$this->logger = $logger;
 	}
 
-	/**
-	 * @param UserIdentity $user
-	 * @param PluggableAuthPlugin $pluggableauth
-	 * @return void
-	 */
-	public function run( UserIdentity $user, PluggableAuthPlugin $pluggableauth ) {
+	public function run( UserIdentity $user, PluggableAuthPlugin $pluggableauth ): void {
 		$groupSyncs = $pluggableauth->getGroupSyncs();
 		if ( $groupSyncs === [] ) {
 			$this->logger->debug( "No groupsync set." );

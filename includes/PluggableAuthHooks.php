@@ -24,6 +24,8 @@ namespace MediaWiki\Extension\PluggableAuth;
 use MediaWiki\Actions\ActionEntryPoint;
 use MediaWiki\Auth\Hook\AuthPreserveQueryParamsHook;
 use MediaWiki\Auth\Hook\LocalUserCreatedHook;
+use MediaWiki\Auth\LocalPasswordPrimaryAuthenticationProvider;
+use MediaWiki\Auth\TemporaryPasswordPrimaryAuthenticationProvider;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Hook\BeforeInitializeHook;
 use MediaWiki\Hook\ImgAuthBeforeStreamHook;
@@ -54,16 +56,9 @@ class PluggableAuthHooks implements
 	PostLoginRedirectHook
 {
 
-	/**
-	 * @var PluggableAuthService
-	 */
-	private $pluggableAuthService;
-
-	/**
-	 * @param PluggableAuthService $pluggableAuthService
-	 */
-	public function __construct( PluggableAuthService $pluggableAuthService ) {
-		$this->pluggableAuthService = $pluggableAuthService;
+	public function __construct(
+		private readonly PluggableAuthService $pluggableAuthService,
+	) {
 	}
 
 	/**
@@ -149,10 +144,6 @@ class PluggableAuthHooks implements
 		);
 	}
 
-	/**
-	 * @param Title $title
-	 * @return bool
-	 */
 	private function isImageWhitelisted( Title $title ): bool {
 		$config = RequestContext::getMain()->getConfig();
 		$list = $config->get( 'WhitelistRead' ) ?: [];
@@ -265,8 +256,8 @@ class PluggableAuthHooks implements
 			return;
 		}
 		$passwordProviders = [
-			'MediaWiki\Auth\LocalPasswordPrimaryAuthenticationProvider',
-			'MediaWiki\Auth\TemporaryPasswordPrimaryAuthenticationProvider'
+			LocalPasswordPrimaryAuthenticationProvider::class,
+			TemporaryPasswordPrimaryAuthenticationProvider::class
 		];
 		$providers = $GLOBALS['wgAuthManagerAutoConfig'];
 		if ( isset( $providers['primaryauth'] ) ) {

@@ -27,17 +27,10 @@ use MediaWiki\User\UserGroupManager;
 
 abstract class GroupProcessorBase extends Base {
 
-	/**
-	 * @var UserGroupManager
-	 */
-	protected $userGroupManager;
-
-	/**
-	 * @param UserGroupManager $userGroupManager
-	 */
-	public function __construct( $userGroupManager ) {
+	public function __construct(
+		protected readonly UserGroupManager $userGroupManager,
+	) {
 		parent::__construct();
-		$this->userGroupManager = $userGroupManager;
 	}
 
 	/**
@@ -51,20 +44,12 @@ abstract class GroupProcessorBase extends Base {
 		] );
 	}
 
-	/**
-	 * @param string $groupToAdd
-	 * @return void
-	 */
-	protected function addUserToGroup( string $groupToAdd ) {
+	protected function addUserToGroup( string $groupToAdd ): void {
 		$this->logger->debug( "Adding '{$this->user->getName()}' to group '$groupToAdd'" );
 		$this->userGroupManager->addUserToGroup( $this->user, $groupToAdd );
 	}
 
-	/**
-	 * @param string $groupToRemove
-	 * @return void
-	 */
-	protected function removeUserFromGroup( string $groupToRemove ) {
+	protected function removeUserFromGroup( string $groupToRemove ): void {
 		$this->logger->debug( "Removing '{$this->user->getName()}' from group '$groupToRemove'" );
 		$this->userGroupManager->removeUserFromGroup( $this->user, $groupToRemove );
 	}

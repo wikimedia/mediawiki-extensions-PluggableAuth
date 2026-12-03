@@ -24,9 +24,6 @@ namespace MediaWiki\Extension\PluggableAuth;
 use MediaWiki\Config\HashConfig;
 
 class CaseInsensitiveHashConfig extends HashConfig {
-	/**
-	 * @param array $settings
-	 */
 	public function __construct( array $settings = [] ) {
 		parent::__construct( array_change_key_case( $settings, CASE_LOWER ) );
 	}
