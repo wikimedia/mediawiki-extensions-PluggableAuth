@@ -46,7 +46,7 @@ class MapGroupsTest extends MediaWikiIntegrationTestCase {
 	 *
 	 * @return array
 	 */
-	public function provideRunData() {
+	public static function provideRunData() {
 		return [
 			// Tests from Extension:PluggableAuth - START
 			'default-example' => [
