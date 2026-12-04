@@ -34,6 +34,7 @@ use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\Utils\UrlUtils;
+use MWCryptRand;
 use MWException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,6 +46,12 @@ class PluggableAuthService {
 		'PluggableAuth_EnableLocalLogin',
 		'PluggableAuth_EnableFastLogout'
 	];
+
+	public const IMG_AUTH_TOKEN_PARAM = 'imgauthtoken';
+
+	private const IMG_AUTH_RETURN_URLS_SESSION_KEY = 'PluggableAuthImgAuthReturnUrls';
+
+	private const MAX_IMG_AUTH_RETURN_URLS = 20;
 
 	/**
 	 * @var bool
@@ -237,27 +244,74 @@ class PluggableAuthService {
 	}
 
 	/**
+	 * Redirect an anonymous img_auth.php request to the login page. The file URL
+	 * is kept in the session under a random token, and only the token goes in the
+	 * login URL.
+	 *
 	 * @param Title $title
 	 * @param User $user
 	 * @param string $url
+	 * @param WebRequest $request
 	 * @return void
 	 */
-	public function autoLoginOnImgAuth( Title $title, User $user, string $url ) {
+	public function autoLoginOnImgAuth( Title $title, User $user, string $url, WebRequest $request ) {
 		if ( !$this->shouldRedirectToLogin( $title, $user ) ) {
 			return;
 		}
+		$token = $this->storeImgAuthReturnUrl( $request, $url );
 		$title = SpecialPage::getTitleFor( 'Userlogin' );
-		$url = $title->getFullURL( [
-			'returntourl' => $url,
-			// Flag
-			'auth_for' => 'img_auth'
-		] );
+		$url = $title->getFullURL( [ self::IMG_AUTH_TOKEN_PARAM => $token ] );
 		if ( $url ) {
 			header( 'Location: ' . $url );
 		} else {
 			throw new RuntimeException( "Could not determine URL for Special:Userlogin" );
 		}
 		exit;
+	}
+
+	/**
+	 * Store an img_auth.php URL in the session and return its token
+	 *
+	 * @param WebRequest $request
+	 * @param string $url
+	 * @return string
+	 */
+	public function storeImgAuthReturnUrl( WebRequest $request, string $url ): string {
+		$token = MWCryptRand::generateHex( 32 );
+		$session = $request->getSession();
+		$urls = $session->get( self::IMG_AUTH_RETURN_URLS_SESSION_KEY );
+		$urls = is_array( $urls ) ? $urls : [];
+		$urls[$token] = $url;
+		$urls = array_slice( $urls, -self::MAX_IMG_AUTH_RETURN_URLS, null, true );
+		$session->set( self::IMG_AUTH_RETURN_URLS_SESSION_KEY, $urls );
+		$session->persist();
+		$session->save();
+		return $token;
+	}
+
+	/**
+	 * Look up the img_auth.php URL stored for the token in the request
+	 *
+	 * @param WebRequest $request
+	 * @param bool $remove whether to remove the URL from the session
+	 * @return string|null
+	 */
+	public function getImgAuthReturnUrl( WebRequest $request, bool $remove ): ?string {
+		$token = $request->getVal( self::IMG_AUTH_TOKEN_PARAM );
+		if ( $token === null || $token === '' ) {
+			return null;
+		}
+		$session = $request->getSession();
+		$urls = $session->get( self::IMG_AUTH_RETURN_URLS_SESSION_KEY );
+		if ( !is_array( $urls ) || !isset( $urls[$token] ) ) {
+			return null;
+		}
+		$url = $urls[$token];
+		if ( $remove ) {
+			unset( $urls[$token] );
+			$session->set( self::IMG_AUTH_RETURN_URLS_SESSION_KEY, $urls );
+		}
+		return $url;
 	}
 
 	/**
