@@ -32,11 +32,7 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	private string $configId = '';
 	private Config $data;
 	private array $groupsyncs;
-
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger = null;
+	private ?LoggerInterface $logger = null;
 
 	/**
 	 * @inheritDoc
@@ -45,9 +41,6 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 		$this->configId = $configId;
 		$this->data = new CaseInsensitiveHashConfig( $config['data'] ?? [] );
 		$this->groupsyncs = $config['groupsyncs'] ?? [];
-		if ( $this->logger === null ) {
-			$this->logger = new NullLogger();
-		}
 	}
 
 	/**
@@ -82,6 +75,9 @@ abstract class PluggableAuth implements PluggableAuthPlugin, LoggerAwareInterfac
 	 * @since 7.0
 	 */
 	public function getLogger(): LoggerInterface {
+		if ( !$this->logger ) {
+			$this->logger = new NullLogger();
+		}
 		return $this->logger;
 	}
 
