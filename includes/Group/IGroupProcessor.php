@@ -21,7 +21,7 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Group;
 
-use Config;
+use MediaWiki\Config\Config;
 use MediaWiki\User\UserIdentity;
 
 interface IGroupProcessor {

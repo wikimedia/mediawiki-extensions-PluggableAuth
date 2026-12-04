@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Test;
 
-use ExtensionRegistry;
 use MediaWiki\Auth\AuthManager;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\PluggableAuth\Group\GroupProcessorRunner;
@@ -10,6 +9,7 @@ use MediaWiki\Extension\PluggableAuth\PluggableAuthFactory;
 use MediaWiki\Extension\PluggableAuth\PluggableAuthPlugin;
 use MediaWiki\Extension\PluggableAuth\PluggableAuthService;
 use MediaWiki\Permissions\PermissionManager;
+use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;

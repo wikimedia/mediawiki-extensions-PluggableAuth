@@ -21,9 +21,9 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Group;
 
-use Config;
+use MediaWiki\Config\Config;
+use MediaWiki\Config\MultiConfig;
 use MediaWiki\Extension\PluggableAuth\CaseInsensitiveHashConfig;
-use MultiConfig;
 
 class MapGroups extends GroupProcessorBase {
 

@@ -23,8 +23,8 @@ namespace MediaWiki\Extension\PluggableAuth;
 
 use ErrorPageError;
 use MediaWiki\Session\SessionManager;
-use SpecialPage;
-use UnlistedSpecialPage;
+use MediaWiki\SpecialPage\SpecialPage;
+use MediaWiki\SpecialPage\UnlistedSpecialPage;
 
 class PluggableAuthLogout extends UnlistedSpecialPage {
 
