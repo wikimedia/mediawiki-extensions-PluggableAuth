@@ -62,7 +62,7 @@ class PluggableAuthServiceTest extends MediaWikiIntegrationTestCase {
 		$this->assertEquals( $expectedLinks, $links, $msg );
 	}
 
-	public function provideTestModifyLogoutLinkData() {
+	public static function provideTestModifyLogoutLinkData() {
 		return [
 			'no-replacement' => [
 				[
