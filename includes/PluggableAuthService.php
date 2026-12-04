@@ -266,9 +266,13 @@ class PluggableAuthService {
 	 * @return bool
 	 */
 	private function shouldRedirectToLogin( Title $title, User $user ): bool {
-		return $this->enableAutoLogin &&
-			!$user->isRegistered() &&
-			!$this->permissionManager->isEveryoneAllowed( 'read' ) &&
+		if ( !$this->enableAutoLogin || $user->isRegistered() ) {
+			return false;
+		}
+		// Auto login hides the wiki from anonymous readers even when everyone may
+		// read it. Otherwise, only pages anonymous readers may not see redirect,
+		// so pages in $wgWhitelistRead stay readable.
+		return $this->permissionManager->isEveryoneAllowed( 'read' ) ||
 			!$this->permissionManager->userCan( 'read', $user, $title );
 	}
 

@@ -10,9 +10,12 @@ use MediaWiki\Extension\PluggableAuth\PluggableAuthFactory;
 use MediaWiki\Extension\PluggableAuth\PluggableAuthPlugin;
 use MediaWiki\Extension\PluggableAuth\PluggableAuthService;
 use MediaWiki\Permissions\PermissionManager;
+use MediaWiki\Title\Title;
+use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use MediaWikiIntegrationTestCase;
 use Psr\Log\LoggerInterface;
+use Wikimedia\TestingAccessWrapper;
 
 class PluggableAuthServiceTest extends MediaWikiIntegrationTestCase {
 
@@ -217,6 +220,55 @@ class PluggableAuthServiceTest extends MediaWikiIntegrationTestCase {
 				true,
 				'Should replace logout link (fast) because of `LocalLogin`',
 			]
+		];
+	}
+
+	/**
+	 * @covers MediaWiki\Extension\PluggableAuth\PluggableAuthService::shouldRedirectToLogin
+	 * @dataProvider provideShouldRedirectToLogin
+	 */
+	public function testShouldRedirectToLogin(
+		bool $enableAutoLogin, bool $registered, bool $everyoneCanRead, bool $userCanRead, bool $expected
+	) {
+		$serviceOptions = new ServiceOptions(
+			PluggableAuthService::CONSTRUCTOR_OPTIONS,
+			[
+				'PluggableAuth_EnableAutoLogin' => $enableAutoLogin,
+				'PluggableAuth_EnableLocalLogin' => false,
+				'PluggableAuth_EnableFastLogout' => false
+			]
+		);
+		$permissionManager = $this->createMock( PermissionManager::class );
+		$permissionManager->method( 'isEveryoneAllowed' )->with( 'read' )->willReturn( $everyoneCanRead );
+		$permissionManager->method( 'userCan' )->willReturn( $userCanRead );
+		$user = $this->createMock( User::class );
+		$user->method( 'isRegistered' )->willReturn( $registered );
+		$service = TestingAccessWrapper::newFromObject( new PluggableAuthService(
+			$serviceOptions,
+			$this->createMock( ExtensionRegistry::class ),
+			$this->createMock( UserFactory::class ),
+			$this->createMock( PluggableAuthFactory::class ),
+			$this->createMock( GroupProcessorRunner::class ),
+			$permissionManager,
+			$this->createMock( AuthManager::class ),
+			$this->createMock( LoggerInterface::class ),
+			$this->getServiceContainer()->getUrlUtils()
+		) );
+
+		$this->assertSame(
+			$expected,
+			$service->shouldRedirectToLogin( $this->createMock( Title::class ), $user )
+		);
+	}
+
+	public static function provideShouldRedirectToLogin() {
+		// enableAutoLogin, registered, everyoneCanRead, userCanRead, expected
+		return [
+			'auto login disabled' => [ false, false, true, true, false ],
+			'registered user' => [ true, true, true, true, false ],
+			'public wiki' => [ true, false, true, true, true ],
+			'private wiki' => [ true, false, false, false, true ],
+			'private wiki, page in $wgWhitelistRead' => [ true, false, false, true, false ],
 		];
 	}
 }
