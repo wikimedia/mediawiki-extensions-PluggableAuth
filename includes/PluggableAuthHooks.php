@@ -21,7 +21,6 @@
 
 namespace MediaWiki\Extension\PluggableAuth;
 
-use Exception;
 use MediaWiki;
 use MediaWiki\Auth\Hook\AuthPreserveQueryParamsHook;
 use MediaWiki\Auth\Hook\LocalUserCreatedHook;
@@ -39,7 +38,6 @@ use MediaWiki\SpecialPage\Hook\AuthChangeFormFieldsHook;
 use MediaWiki\SpecialPage\Hook\SpecialPage_initListHook;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
-use MediaWiki\Utils\UrlUtils;
 use MWException;
 
 class PluggableAuthHooks implements
@@ -62,17 +60,10 @@ class PluggableAuthHooks implements
 	private $pluggableAuthService;
 
 	/**
-	 * @var MediaWiki\Utils\UrlUtils
-	 */
-	private $urlUtils;
-
-	/**
 	 * @param PluggableAuthService $pluggableAuthService
-	 * @param UrlUtils $urlUtils
 	 */
-	public function __construct( PluggableAuthService $pluggableAuthService, MediaWiki\Utils\UrlUtils $urlUtils ) {
+	public function __construct( PluggableAuthService $pluggableAuthService ) {
 		$this->pluggableAuthService = $pluggableAuthService;
-		$this->urlUtils = $urlUtils;
 	}
 
 	/**
@@ -149,63 +140,45 @@ class PluggableAuthHooks implements
 	 */
 	public function onImgAuthBeforeStream( &$title, &$path, &$name, &$result ) {
 		$context = RequestContext::getMain();
-		$url = $context->getRequest()->getFullRequestURL();
-		$user = $context->getUser();
-		$this->pluggableAuthService->autoLoginOnImgAuth( $title, $user, $url );
+		$request = $context->getRequest();
+		$this->pluggableAuthService->autoLoginOnImgAuth(
+			$title, $context->getUser(), $request->getFullRequestURL(), $request
+		);
 	}
 
 	/**
-	 * Step 2: Make sure full return URL is preserved, so we can redirect after login
+	 * Step 2: Keep the img_auth.php token through the login flow
 	 *
 	 * @param array &$params
 	 * @param array $options
 	 * @return void
 	 */
 	public function onAuthPreserveQueryParams( array &$params, array $options ) {
-		$returnToUrl = $this->maybeGetReturnToUrl();
-		if ( !$returnToUrl ) {
+		$request = RequestContext::getMain()->getRequest();
+		if ( $this->pluggableAuthService->getImgAuthReturnUrl( $request, false ) === null ) {
 			return;
 		}
-		$params['returntourl'] = $returnToUrl;
-		$params['auth_for'] = 'img_auth';
+		$params[PluggableAuthService::IMG_AUTH_TOKEN_PARAM] =
+			$request->getVal( PluggableAuthService::IMG_AUTH_TOKEN_PARAM );
 	}
 
 	/**
-	 * Step 3: Redirect to the return URL after login
+	 * Step 3: Redirect to the img_auth.php URL after login
 	 * @param string &$returnTo
-	 * @param string &$returnToQuery
+	 * @param string[] &$returnToQuery
 	 * @param string &$type
 	 * @return void
 	 */
 	public function onPostLoginRedirect( &$returnTo, &$returnToQuery, &$type ) {
-		$returnToUrl = $this->maybeGetReturnToUrl();
-		if ( !$returnToUrl ) {
+		$context = RequestContext::getMain();
+		$returnToUrl = $this->pluggableAuthService->getImgAuthReturnUrl( $context->getRequest(), true );
+		if ( $returnToUrl === null ) {
 			return;
 		}
-		header( 'Location: ' . $returnToUrl );
-		exit;
-	}
-
-	/**
-	 * Related to img_auth authentication, check if env flags are set and try to retrieve returntourl
-	 * @return string|null
-	 */
-	private function maybeGetReturnToUrl(): ?string {
-		try {
-			$url = RequestContext::getMain()->getRequest()->getFullRequestURL();
-		} catch ( Exception $e ) {
-			return null;
-		}
-
-		$parsed = $this->urlUtils->parse( $url );
-		$queryParams = wfCgiToArray( $parsed['query'] ?? '' );
-		if ( !isset( $queryParams['auth_for'] ) || $queryParams['auth_for'] !== 'img_auth' ) {
-			return null;
-		}
-		if ( !isset( $queryParams['returntourl'] ) ) {
-			return null;
-		}
-		return $queryParams['returntourl'];
+		// Core redirects to $returnTo only for 'successredirect'; with any other
+		// type it leaves this redirect in place
+		$context->getOutput()->redirect( $returnToUrl );
+		$type = 'success';
 	}
 
 	// phpcs:disable MediaWiki.NamingConventions.LowerCamelFunctionsName.FunctionName
