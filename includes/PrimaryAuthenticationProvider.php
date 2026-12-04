@@ -158,6 +158,13 @@ class PrimaryAuthenticationProvider extends AbstractPrimaryAuthenticationProvide
 			return AuthenticationResponse::newFail( new RawMessage( $error ) );
 		}
 		$username = $request->username;
+		if ( $username === null ) {
+			// The authentication session has no username, for example because the user
+			// abandoned the login at the identity provider or the session expired.
+			$this->logger->debug( 'PluggableAuth: No username in the authentication session.' );
+			return AuthenticationResponse::newFail(
+				new Message( 'pluggableauth-authentication-workflow-failure' ) );
+		}
 		$user = $this->userFactory->newFromName( $username );
 		if ( $user && $user->getId() !== 0 ) {
 			$this->updateUserRealnameAndEmail( $user );
