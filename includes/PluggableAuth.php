@@ -21,7 +21,7 @@
 
 namespace MediaWiki\Extension\PluggableAuth;
 
-use Config;
+use MediaWiki\Config\Config;
 use MediaWiki\User\UserIdentity;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;

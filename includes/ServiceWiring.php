@@ -21,12 +21,12 @@
 
 namespace MediaWiki\Extension\PluggableAuth;
 
-use ExtensionRegistry;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\PluggableAuth\Group\GroupProcessorFactory;
 use MediaWiki\Extension\PluggableAuth\Group\GroupProcessorRunner;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Registration\ExtensionRegistry;
 
 return [
 	'PluggableAuthFactory' =>

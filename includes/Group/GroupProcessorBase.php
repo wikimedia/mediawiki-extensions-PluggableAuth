@@ -21,7 +21,7 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Group;
 
-use Config;
+use MediaWiki\Config\Config;
 use MediaWiki\Extension\PluggableAuth\CaseInsensitiveHashConfig;
 use MediaWiki\User\UserGroupManager;
 

@@ -21,7 +21,7 @@
 
 namespace MediaWiki\Extension\PluggableAuth;
 
-use HashConfig;
+use MediaWiki\Config\HashConfig;
 
 class CaseInsensitiveHashConfig extends HashConfig {
 	/**

@@ -2,7 +2,7 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Tests\GroupProcessor;
 
-use HashConfig;
+use MediaWiki\Config\HashConfig;
 use MediaWiki\Extension\PluggableAuth\Group\MapGroups;
 use MediaWikiIntegrationTestCase;
 use TestUserRegistry;

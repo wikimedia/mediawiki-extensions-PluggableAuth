@@ -21,9 +21,9 @@
 
 namespace MediaWiki\Extension\PluggableAuth\Group;
 
-use Config;
+use MediaWiki\Config\Config;
+use MediaWiki\Config\MultiConfig;
 use MediaWiki\User\UserIdentity;
-use MultiConfig;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
