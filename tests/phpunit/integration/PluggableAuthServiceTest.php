@@ -261,6 +261,47 @@ class PluggableAuthServiceTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	/**
+	 * @covers MediaWiki\Extension\PluggableAuth\PluggableAuthService::updateSpecialPages
+	 * @dataProvider provideUpdateSpecialPages
+	 */
+	public function testUpdateSpecialPages( bool $enableLocalLogin, array $expected ) {
+		$service = new PluggableAuthService(
+			new ServiceOptions(
+				PluggableAuthService::CONSTRUCTOR_OPTIONS,
+				[
+					'PluggableAuth_EnableAutoLogin' => false,
+					'PluggableAuth_EnableLocalLogin' => $enableLocalLogin,
+					'PluggableAuth_EnableFastLogout' => false
+				]
+			),
+			$this->createMock( ExtensionRegistry::class ),
+			$this->createMock( UserFactory::class ),
+			$this->createMock( PluggableAuthFactory::class ),
+			$this->createMock( GroupProcessorRunner::class ),
+			$this->createMock( PermissionManager::class ),
+			$this->createMock( AuthManager::class ),
+			$this->createMock( LoggerInterface::class ),
+			$this->getServiceContainer()->getUrlUtils()
+		);
+		$list = [
+			'ChangeCredentials' => 'ChangeCredentials',
+			'ChangePassword' => 'ChangePassword',
+			'CreateAccount' => 'CreateAccount',
+		];
+
+		$service->updateSpecialPages( $list );
+
+		$this->assertSame( $expected, array_keys( $list ) );
+	}
+
+	public static function provideUpdateSpecialPages() {
+		return [
+			'local login enabled' => [ true, [ 'ChangeCredentials', 'ChangePassword', 'CreateAccount' ] ],
+			'local login disabled' => [ false, [ 'ChangeCredentials' ] ],
+		];
+	}
+
 	public static function provideShouldRedirectToLogin() {
 		// enableAutoLogin, registered, everyoneCanRead, userCanRead, expected
 		return [
