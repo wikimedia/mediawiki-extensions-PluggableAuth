@@ -309,11 +309,14 @@ class PluggableAuthService {
 	}
 
 	/**
-	 * Removes CreateAccount special page if local login is not enabled.
+	 * Removes the CreateAccount and ChangePassword special pages if local login is not enabled.
+	 * Without the password providers, Special:ChangePassword only leads to an error on
+	 * Special:ChangeCredentials.
 	 */
 	public function updateSpecialPages( array &$list ) {
 		if ( !$this->enableLocalLogin ) {
 			unset( $list['CreateAccount'] );
+			unset( $list['ChangePassword'] );
 		}
 	}
 }

@@ -233,7 +233,7 @@ class PluggableAuthHooks implements
 	/**
 	 * Implements SpecialPage_initList hook.
 	 * See https://www.mediawiki.org/wiki/Manual:Hooks/SpecialPage_initList
-	 * Removes CreateAccount special page if local login is not enabled.
+	 * Removes the CreateAccount and ChangePassword special pages if local login is not enabled.
 	 *
 	 * @since 6.0
 	 *
