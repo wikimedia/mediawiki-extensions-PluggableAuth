@@ -1,8 +1,17 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"pluggableauth-desc": "پلگ ایبل تصدیق تے اجازت کیتے فریم ورک ݙیندا ہے",
+	"pluggableauth-no-username": "نویں ورتن آلے کیتے ورتن آلا ناں گم ہے۔",
+	"pluggableauth-not-authorized": "{{GENDER:$1|ورتن آلا}} $1 مجاز کائنی۔",
+	"pluggableauth-authentication-failure": "ورتن آلا تصدیق کائنی تھی سڳدا۔",
+	"pluggableauth-authentication-plugin-failure": "تصدیق پلگ ان لوڈ کائنی تھی سڳیا",
+	"pluggableauth-authentication-workflow-failure": "تصدیق ورک فلو ناکام تھی ڳیا۔",
+	"pluggableauth-loginbutton-help": "ورتن آلے دی تصدیق وچ غلطی۔ مہربانی کر تے ولا کوشش کرو یا اپݨے سسٹم منتظم نال رابطہ کرو۔",
+	"pluggableauth-fatal-error": "PluggableAuth دے نال $REMOTE_USER وچ ویب سرور دی ݙتی ڳئی SSO ورتیندا ہے",
 	"pluggableauthlogout": "لاگ آؤٹ"
 }
